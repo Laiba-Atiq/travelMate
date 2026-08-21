@@ -1,0 +1,64 @@
+@import 'tailwindcss';
+
+:root { --beige:#e5d2b7; --ivory:#fffdf9; --sage:#73835D; --sage-deep:#596948; --sage-soft:#879672; --brown:#a56f42; --ink:#423a31; --muted:#766c60; }
+@theme { --font-display: Georgia, 'Times New Roman', serif; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--ivory); color: var(--ink); font-family: Arial, Helvetica, sans-serif; }
+button, input { font: inherit; }
+/* Tailwind's own Preflight resets <button> to cursor: default — verified
+   live (every button in the app, tab pills, "Sign in", "Download PDF, all
+   of them) computed "default" while plain <a> links correctly showed
+   "pointer" on their own, confirming this is exactly that reset and not
+   something per-component. Restoring pointer here, once, globally, is the
+   standard fix rather than adding `cursor-pointer` to every single button
+   className across the app one at a time. [role="button"] covers the rare
+   non-<button> clickable (a styled div acting as a button); disabled
+   buttons get "not-allowed" instead, matching the usual convention that a
+   pointer cursor implies "click me" and a disabled control shouldn't say
+   that. */
+button:not(:disabled), [role='button']:not([aria-disabled='true']) { cursor: pointer; }
+button:disabled, [aria-disabled='true'] { cursor: not-allowed; }
+.eyebrow { margin: 0 0 1rem; color: var(--brown); font-size: 10px; font-weight: 700; letter-spacing: 2.4px; text-transform: uppercase; }
+@keyframes fly { to { translate: 125vw -100px; } }
+@keyframes dashboard-bg-zoom { from { transform: scale(1); } to { transform: scale(1.07); } }
+
+/* Dates step's ring-calendar page flip (DatesStep.jsx). Two pages, both
+   backface-hidden and pivoting from their top edge (transform-origin: top
+   center, set inline where they're used) — the classic flip-clock trick:
+   the outgoing page rotates away from the viewer and the incoming page
+   rotates in from the opposite side, in the same direction and duration,
+   so together they read as one continuous page turning rather than two
+   separate animations. "next" lifts up and over (like tearing a page off
+   toward you); "prev" reverses it, dropping back down from above. Plain
+   CSS, not framer-motion — this is the same class of "old thing must
+   finish leaving before new thing settles" animation that AnimatePresence
+   has repeatedly been unreliable for elsewhere in this app (see
+   RoutePanel/GooeyNav's own notes); a keyframe animation timed with a
+   plain setTimeout in DatesStep.jsx sidesteps that entirely. */
+.calendar-flip-stage { perspective: 620px; transform-style: preserve-3d; }
+.calendar-page-flip { transform-origin: top center; transform-style: preserve-3d; backface-visibility: hidden; will-change: transform, filter; }
+.calendar-flip-out-next { animation: calendar-flip-out-next 650ms cubic-bezier(.45,.05,.55,.95) forwards; }
+.calendar-flip-in-next { animation: calendar-flip-in-next 650ms cubic-bezier(.45,.05,.55,.95) forwards; }
+.calendar-flip-out-prev { animation: calendar-flip-out-prev 650ms cubic-bezier(.45,.05,.55,.95) forwards; }
+.calendar-flip-in-prev { animation: calendar-flip-in-prev 650ms cubic-bezier(.45,.05,.55,.95) forwards; }
+@keyframes calendar-flip-out-next {
+  0% { transform: rotateX(0deg) translateZ(0); filter: brightness(1); }
+  42% { transform: rotateX(-78deg) translateY(-8px) translateZ(18px); filter: brightness(1.04); }
+  100% { transform: rotateX(-180deg) translateZ(0); filter: brightness(.9); }
+}
+@keyframes calendar-flip-in-next {
+  0% { transform: rotateX(180deg) translateZ(0); filter: brightness(.9); }
+  58% { transform: rotateX(78deg) translateY(-8px) translateZ(18px); filter: brightness(1.04); }
+  100% { transform: rotateX(0deg) translateZ(0); filter: brightness(1); }
+}
+@keyframes calendar-flip-out-prev {
+  0% { transform: rotateX(0deg) translateZ(0); filter: brightness(1); }
+  42% { transform: rotateX(78deg) translateY(-8px) translateZ(18px); filter: brightness(1.04); }
+  100% { transform: rotateX(180deg) translateZ(0); filter: brightness(.9); }
+}
+@keyframes calendar-flip-in-prev {
+  0% { transform: rotateX(-180deg) translateZ(0); filter: brightness(.9); }
+  58% { transform: rotateX(-78deg) translateY(-8px) translateZ(18px); filter: brightness(1.04); }
+  100% { transform: rotateX(0deg) translateZ(0); filter: brightness(1); }
+}

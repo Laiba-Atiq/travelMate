@@ -1,0 +1,256 @@
+/* GooeyNav — retinted from React Bits' original white/black theme to the
+   app's own sage palette. One deliberate mechanical departure from the
+   reference: the original's blur(7px)+contrast(100)+mix-blend-mode:lighten
+   "goo" filter (plus a solid black backdrop for it to blend against) is
+   dropped entirely — see the note by `.filter::after` below for why. What
+   remains is plain solid-color particles and a plain scaling pill, no
+   filter tricks. */
+
+.gooey-nav-container {
+  position: relative;
+  /* Establishes its own stacking context (position + z-index together do
+     this) so `.effect`'s negative z-index below is scoped to staying
+     behind THIS container's own content, not whatever ancestor happens to
+     establish the next stacking context up (the header's glass panel,
+     background image, etc.) — without this, a bare negative z-index
+     resolves against the nearest ancestor stacking context, which could
+     just as easily be several levels up and make the pill vanish behind
+     the wrong thing entirely. */
+  z-index: 0;
+  --gooey-color-1: var(--sage);
+  --gooey-color-2: var(--sage-deep);
+  --gooey-color-3: var(--sage-soft);
+  --gooey-color-4: var(--ivory);
+}
+
+.gooey-nav-container nav {
+  display: flex;
+  position: relative;
+  transform: translate3d(0, 0, 0.01px);
+}
+
+.gooey-nav-container nav ul {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  position: relative;
+  z-index: 3;
+}
+
+.gooey-nav-container nav ul li {
+  border-radius: 100vw;
+  position: relative;
+  cursor: pointer;
+  color: rgba(255, 255, 255, 0.82);
+  transition: color 0.3s ease, box-shadow 0.3s ease;
+  box-shadow: 0 0 0.5px 1.5px transparent;
+}
+
+.gooey-nav-container nav ul li a {
+  display: inline-block;
+  padding: 0.55em 1.05em;
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  text-decoration: none;
+  color: inherit;
+}
+
+.gooey-nav-container nav ul li:hover {
+  color: #fff;
+}
+
+.gooey-nav-container nav ul li:focus-within:has(:focus-visible) {
+  box-shadow: 0 0 0.5px 1.5px var(--sage-soft);
+}
+
+.gooey-nav-container nav ul li::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 100vw;
+  background: var(--sage);
+  opacity: 0;
+  transform: scale(0.5, 0.5);
+  z-index: -1;
+  /* Overridden inline (per-click, on this exact element) to match the
+     real particle-burst duration — see handleClick in GooeyNav.jsx. This
+     is just the fallback for the default animationTime/timeVariance. */
+  --time: 1500ms;
+}
+
+/* !important here is deliberate: this preview environment was observed
+   (via direct CSSOM inspection) resolving `.active`'s higher-specificity
+   color rule as though the plain, unqualified `li` base rule still won —
+   a genuine cascade anomaly reproduced even on a real click, not just a
+   stale read. important guarantees the state class wins regardless. */
+.gooey-nav-container nav ul li.active {
+  color: var(--ivory) !important;
+  font-weight: 600;
+}
+
+/* Starts smaller and more oval (scaleX lagging scaleY — less "stretched
+   pill", more circle) than the final shape, then relaxes to the correct
+   full pill exactly as the animation ends — timed via --time to line up
+   with the particles finishing their burst and arriving back. */
+.gooey-nav-container nav ul li.active::after {
+  animation: pillSettle var(--time) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes pillSettle {
+  0% {
+    transform: scale(0.5, 0.5);
+    opacity: 0;
+  }
+
+  55% {
+    transform: scale(0.78, 0.92);
+    opacity: 0.92;
+  }
+
+  100% {
+    transform: scale(1, 1);
+    opacity: 1;
+  }
+}
+
+/* Negative, deliberately: this layer (the transitional sage pill + burst
+   particles) must sit BEHIND `nav`'s real list, not above it. `nav` has
+   z-index:auto but establishes its own stacking context via `transform`,
+   and a positive z-index sibling always paints above an auto-level one
+   regardless of DOM order — with the old `z-index: 1` here, this layer
+   was covering the real <li> text entirely, which is what the reference
+   component's separate always-on-top `.text` overlay span existed to
+   paper over. Since the <li> already carries its own correct pill+text
+   (see `li.active` / `li.active::after`), this layer only needs to peek
+   out from behind it for the particle burst, never cover it. */
+.effect {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  opacity: 1;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  z-index: -1;
+}
+
+/* No filter/blend-mode here, deliberately — the reference component's
+   blur(7px)+contrast(100)+mix-blend-mode:lighten trick (plus a solid
+   black -75px backdrop for it to blend against) is how it fuses discrete
+   particles into one gooey blob. That relies on sitting in a plain,
+   unblended stacking context; nested inside this header's own
+   backdrop-blur-xl glass panel, the blend mode can't composite correctly
+   against what's behind it, so the "invisible" black backdrop paints as a
+   literal black box and the blur smears whatever's under it — both
+   visible, confirmed live. contrast(100) also doesn't preserve color: it
+   snaps each RGB channel independently to 0 or full intensity, so sage
+   crunched to a plain bright green instead. None of that is worth it for
+   a nav — the particles below render as plain solid-color circles now,
+   a clean confetti burst rather than a merged blob, correctly sage. */
+.filter::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--sage);
+  transform: scale(0);
+  opacity: 0;
+  z-index: -1;
+  border-radius: 100vw;
+}
+
+.effect.active::after {
+  animation: pill 0.3s ease both;
+}
+
+@keyframes pill {
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.particle,
+.point {
+  display: block;
+  opacity: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 100%;
+  transform-origin: center;
+}
+
+.particle {
+  --time: 5s;
+  position: absolute;
+  top: calc(50% - 8px);
+  left: calc(50% - 8px);
+  animation: particle calc(var(--time)) ease 1 -350ms;
+}
+
+.point {
+  background: var(--color);
+  opacity: 1;
+  animation: point calc(var(--time)) ease 1 -350ms;
+}
+
+@keyframes particle {
+  0% {
+    transform: rotate(0deg) translate(var(--start-x), var(--start-y));
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+
+  70% {
+    transform: rotate(calc(var(--rotate) * 0.5)) translate(calc(var(--end-x) * 1.2), calc(var(--end-y) * 1.2));
+    opacity: 1;
+    animation-timing-function: ease;
+  }
+
+  85% {
+    transform: rotate(calc(var(--rotate) * 0.66)) translate(var(--end-x), var(--end-y));
+    opacity: 1;
+  }
+
+  100% {
+    transform: rotate(calc(var(--rotate) * 1.2)) translate(calc(var(--end-x) * 0.5), calc(var(--end-y) * 0.5));
+    opacity: 1;
+  }
+}
+
+@keyframes point {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+
+  25% {
+    transform: scale(calc(var(--scale) * 0.25));
+  }
+
+  38% {
+    opacity: 1;
+  }
+
+  65% {
+    transform: scale(var(--scale));
+    opacity: 1;
+    animation-timing-function: ease;
+  }
+
+  85% {
+    transform: scale(var(--scale));
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(0);
+    opacity: 0;
+  }
+}

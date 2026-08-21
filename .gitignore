@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+
+.env
+.env.*
+!.env.example
+
+npm-debug.log*
+*.log
+
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Local editor/tooling config — machine-specific, not meant to be shared
+.claude/
+
+frontend/dist/
+frontend/build/
+frontend/.npm-cache/
+frontend/.next/
+
+# Docker
+docker-compose.override.yml
