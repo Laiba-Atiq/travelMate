@@ -7,6 +7,24 @@ packing list and feasibility warnings — then download it as a PDF.
 Built as Node.js microservices (Express + Sequelize + MySQL) with a
 Next.js frontend.
 
+## Demo
+
+<!--
+  To add the full video: edit this file on github.com, drag
+  TravelMate-demo-2x.mp4 onto the empty line below this comment, wait for
+  the upload to finish, then commit. GitHub turns the link into a player.
+-->
+
+
+<p align="center">
+  <img src="docs/demo-preview.gif" alt="The AI Trip Planner generating a Hunza Valley itinerary, flagging that the plan doesn't fully add up, then showing the day-by-day plan" width="860">
+</p>
+
+The full walkthrough above (about 2 minutes) covers the landing page, login,
+exploring destinations, the Plan a Trip wizard, generating and finalizing an
+AI itinerary, and downloading it as a PDF. The preview shows the AI planner
+building a plan with live-checked prices and flagging what doesn't add up.
+
 ## Features
 
 - **Accounts** — register with email verification (OTP), login with JWT
