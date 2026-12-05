@@ -9,11 +9,7 @@ Next.js frontend.
 
 ## Demo
 
-<!--
-  To add the full video: edit this file on github.com, drag
-  TravelMate-demo-2x.mp4 onto the empty line below this comment, wait for
-  the upload to finish, then commit. GitHub turns the link into a player.
--->
+https://github.com/user-attachments/assets/9d1d3916-e65a-4b48-9c86-437010c1d0ae
 
 
 <p align="center">
