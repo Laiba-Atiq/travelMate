@@ -11,15 +11,9 @@ Next.js frontend.
 
 https://github.com/user-attachments/assets/9d1d3916-e65a-4b48-9c86-437010c1d0ae
 
-
-<p align="center">
-  <img src="docs/demo-preview.gif" alt="The AI Trip Planner generating a Hunza Valley itinerary, flagging that the plan doesn't fully add up, then showing the day-by-day plan" width="860">
-</p>
-
-The full walkthrough above (about 2 minutes) covers the landing page, login,
+The walkthrough above (about 2 minutes) covers the landing page, login,
 exploring destinations, the Plan a Trip wizard, generating and finalizing an
-AI itinerary, and downloading it as a PDF. The preview shows the AI planner
-building a plan with live-checked prices and flagging what doesn't add up.
+AI itinerary, and downloading it as a PDF.
 
 ## Features
 
@@ -246,3 +240,12 @@ Nodemailer, express-rate-limit
 **AI:** Groq (`openai/gpt-oss-120b`), Google Gemini, Tavily
 **Frontend:** Next.js 16 (App Router), React 19, Tailwind CSS 4,
 framer-motion, lucide-react, jsPDF
+
+## Copyright and licence
+
+Copyright © 2026 Laiba Atiq. All rights reserved.
+
+This repository is public so the work can be viewed as part of my
+portfolio. It is **not** open source: you may not copy, modify, reuse or
+redistribute any part of it without my written permission. See
+[LICENSE](LICENSE) for the full terms.
